@@ -56,7 +56,8 @@ public class StableScreen extends AbstractContainerScreen<PickMenu> {
             addRenderableWidget(new Card(cx, topPos + 36 + i * 37, W - 286, 34, k, () -> click(k)));
         }
         addRenderableWidget(UiButton.of(cx, topPos + 188, W - 286, 22, "🏁 다음 경주 출전 신청", UiButton.RED, () -> click(5)));
-        addRenderableWidget(UiButton.of(leftPos + 8, topPos + 214, 142, 16, "🐴 타고 있는 말 등록", UiButton.GOLD, () -> click(4)));
+        addRenderableWidget(UiButton.of(leftPos + 8, topPos + 214, 90, 16, "🐴 탄 말 등록", UiButton.GOLD, () -> click(4)));
+        addRenderableWidget(UiButton.of(leftPos + 100, topPos + 214, 50, 16, "🔄 다른 말", UiButton.WHITE, () -> click(6)));
     }
 
     @Override

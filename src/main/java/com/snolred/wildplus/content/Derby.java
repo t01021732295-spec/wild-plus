@@ -47,7 +47,7 @@ public final class Derby {
     public static final String[] TYPES = {"단승 (1등)", "연승 (2등 안)", "복연승 (3등 안)"};
     public static final long[] PRIZE = {20_000, 10_000, 5_000};
     /** 5.3.8 마을 말 6마리는 늘 나오고, 친구 등록 말이 4마리까지 더해져 최대 10마리 */
-    public static final int NPC_RUNNERS = 6, REG_MAX = 4;
+    public static final int NPC_RUNNERS = 6, REG_MAX = 4, BET_MAX = 20;
     private static final String[] NPC = {"초록바람", "황금갈기", "보라돌", "흑진주", "은하수", "질풍", "새벽별", "붉은노을", "구름발", "모래폭풍"};
 
     // ───────── 내 경주마 ─────────
@@ -59,9 +59,42 @@ public final class Derby {
         return Math.floorMod(s.overworld().getOverworldClockTime(), 24000L);
     }
 
-    /** 내 말 (하루가 지나면 배고픔 · 컨디션이 줄고 훈련 횟수 초기화) */
+    // ───────── 5.3.8 한 사람이 경주마 여러 마리 (칸 0~3, 칸 0 은 예전 저장 그대로) ─────────
+    public static final int MY_MAX = 4;
+
+    private static String slotKey(int slot) {
+        return slot == 0 ? "derby_horse" : "derby_horse" + slot;
+    }
+
+    /** 지금 마구간에서 고른 내 말 칸 */
+    public static int active(MinecraftServer s, UUID id) {
+        return Math.max(0, Math.min(MY_MAX - 1, ContentData.get(s).player("derby_sel", id).getIntOr("i", 0)));
+    }
+
+    private static void setActive(MinecraftServer s, UUID id, int slot) {
+        ContentData.get(s).player("derby_sel", id).putInt("i", slot);
+        ContentData.get(s).dirty();
+    }
+
+    private static List<Integer> mySlots(MinecraftServer s, UUID id) {
+        List<Integer> out = new ArrayList<>();
+        for (int k = 0; k < MY_MAX; k++) if (horse(s, id, k).getBooleanOr("reg", false)) out.add(k);
+        return out;
+    }
+
+    /** 출전 목록에 쓰는 말 이름표: 칸 0 은 예전처럼 UUID 만 */
+    private static String entryKey(UUID id, int slot) {
+        return slot == 0 ? id.toString() : id + "#" + slot;
+    }
+
+    /** 고른 내 말 */
     public static CompoundTag horse(MinecraftServer s, UUID id) {
-        CompoundTag h = ContentData.get(s).player("derby_horse", id);
+        return horse(s, id, active(s, id));
+    }
+
+    /** 내 말 (하루가 지나면 배고픔 · 컨디션이 줄고 훈련 횟수 초기화) */
+    public static CompoundTag horse(MinecraftServer s, UUID id, int slot) {
+        CompoundTag h = ContentData.get(s).player(slotKey(slot), id);
         long day = today(s);
         long last = h.getLongOr("last_day", day);
         if (day > last && h.getBooleanOr("reg", false)) {
@@ -82,11 +115,40 @@ public final class Derby {
         p.sendOverlayMessage(Component.literal(s).withStyle(c));
     }
 
-    /** 마구간 화면 버튼: 0 먹이 · 1 달리기 · 2 장애물 · 3 휴식 · 4 등록 · 5 출전 신청 */
+    /** 마구간 화면 버튼: 0 먹이 · 1 달리기 · 2 장애물 · 3 휴식 · 4 등록 · 5 출전 신청 · 6 다른 말 고르기 */
     private static void stableAction(ServerPlayer p, int id) {
         MinecraftServer s = p.level().getServer();
-        CompoundTag h = horse(s, p.getUUID());
         ContentData data = ContentData.get(s);
+        if (id == 6) {
+            List<Integer> mine = mySlots(s, p.getUUID());
+            if (mine.size() <= 1) {
+                msg(p, "🐴 등록한 말이 한 마리예요 · 다른 말을 타고 [말 등록]을 누르면 더 늘어요 (최대 " + MY_MAX + "마리)", ChatFormatting.YELLOW);
+                return;
+            }
+            int cur = mine.indexOf(active(s, p.getUUID()));
+            int nx = mine.get((cur + 1) % mine.size());
+            setActive(s, p.getUUID(), nx);
+            msg(p, "🐴 " + horse(s, p.getUUID(), nx).getStringOr("name", "") + " 을(를) 골랐어요", ChatFormatting.GOLD);
+            return;
+        }
+        if (id == 4 && p.getVehicle() instanceof LivingEntity ridden) { // 탄 말이 몇 번 칸인지: 이미 등록한 말이면 그 칸, 아니면 빈 칸
+            int slot = -1;
+            for (int k = 0; k < MY_MAX; k++)
+                if (ridden.getUUID().toString().equals(horse(s, p.getUUID(), k).getStringOr("mount", ""))) slot = k;
+            for (int k = 0; slot < 0 && k < MY_MAX; k++) { // 예전에 등록한 말 (탄 말 정보가 없음): 이름이 같으면 같은 말
+                CompoundTag o = horse(s, p.getUUID(), k);
+                if (o.getBooleanOr("reg", false) && o.getStringOr("mount", "").isEmpty() && ridden.hasCustomName()
+                        && ridden.getCustomName().getString().equals(o.getStringOr("name", ""))) slot = k;
+            }
+            if (slot < 0 && !horse(s, p.getUUID()).getBooleanOr("reg", false)) slot = active(s, p.getUUID());
+            for (int k = 0; slot < 0 && k < MY_MAX; k++) if (!horse(s, p.getUUID(), k).getBooleanOr("reg", false)) slot = k;
+            if (slot < 0) {
+                msg(p, "🐴 경주마는 " + MY_MAX + "마리까지 등록할 수 있어요", ChatFormatting.YELLOW);
+                return;
+            }
+            setActive(s, p.getUUID(), slot);
+        }
+        CompoundTag h = horse(s, p.getUUID());
         if (id == 4) {
             if (!(p.getVehicle() instanceof LivingEntity mount) || !(mount.getType() == EntityTypes.HORSE || mount.getType() == EntityTypes.DONKEY
                     || mount.getType() == EntityTypes.MULE)) {
@@ -104,6 +166,7 @@ public final class Derby {
             h.putInt("cond", 4);
             h.putInt("hunger", 80);
             h.putInt("coat", Math.floorMod(mount.getUUID().hashCode(), 6));
+            h.putString("mount", mount.getUUID().toString());
             data.dirty();
             p.level().playSound(null, p.blockPosition(), SoundEvents.HORSE_AMBIENT, SoundSource.PLAYERS, 1.0F, 1.0F);
             p.sendSystemMessage(Component.literal("🐴 " + h.getStringOr("name", "") + " 을(를) 내 경주마로 등록했어요! (이름표로 이름을 지으면 그 이름)").withStyle(ChatFormatting.GOLD));
@@ -188,15 +251,16 @@ public final class Derby {
                     return;
                 }
                 ListTag e = entries(s);
-                for (Tag t : e) if (t.asString().orElse("").equals(p.getUUID().toString())) {
-                    msg(p, "이미 오늘 경주에 출전 신청했어요", ChatFormatting.GRAY);
+                String key = entryKey(p.getUUID(), active(s, p.getUUID()));
+                for (Tag t : e) if (t.asString().orElse("").equals(key)) {
+                    msg(p, "이 말은 이미 오늘 경주에 출전 신청했어요 · [다른 말]로 바꿔서 더 신청할 수 있어요", ChatFormatting.GRAY);
                     return;
                 }
                 if (e.size() >= REG_MAX) {
                     msg(p, "오늘 경주는 등록 말 " + REG_MAX + "마리가 다 찼어요", ChatFormatting.YELLOW);
                     return;
                 }
-                e.add(net.minecraft.nbt.StringTag.valueOf(p.getUUID().toString()));
+                e.add(net.minecraft.nbt.StringTag.valueOf(key));
                 p.sendSystemMessage(Component.literal("🏁 " + h.getStringOr("name", "") + " 오늘 오후 3시 경주에 출전 신청!").withStyle(ChatFormatting.GOLD));
             }
             default -> {}
@@ -232,7 +296,7 @@ public final class Derby {
         return l;
     }
 
-    public record Runner(String name, String owner, UUID ownerId, double sp, double st, double ag, double gu, int cond, int coat, String recent) {
+    public record Runner(String name, String owner, UUID ownerId, int slot, double sp, double st, double ag, double gu, int cond, int coat, String recent) {
         double rating() {
             return sp * 0.45 + st * 0.30 + ag * 0.15 + gu * 0.10 + cond * 3;
         }
@@ -243,11 +307,20 @@ public final class Derby {
         List<Runner> out = new ArrayList<>();
         for (Tag t : entries(s)) {
             if (out.size() >= REG_MAX) break;
-            UUID id = UUID.fromString(t.asString().orElse(new UUID(0, 0).toString()));
-            CompoundTag h = horse(s, id);
+            String raw = t.asString().orElse(new UUID(0, 0).toString());
+            int hash = raw.indexOf('#');
+            UUID id;
+            int slot = 0;
+            try {
+                id = UUID.fromString(hash < 0 ? raw : raw.substring(0, hash));
+                if (hash >= 0) slot = Math.max(0, Math.min(MY_MAX - 1, Integer.parseInt(raw.substring(hash + 1))));
+            } catch (Exception ex) {
+                continue;
+            }
+            CompoundTag h = horse(s, id, slot);
             if (!h.getBooleanOr("reg", false)) continue;
             String owner = WildData.get(s).names.getOrDefault(id, "친구");
-            out.add(new Runner(h.getStringOr("name", "말"), owner, id, h.getDoubleOr("sp", 40), h.getDoubleOr("st", 40), h.getDoubleOr("ag", 40),
+            out.add(new Runner(h.getStringOr("name", "말"), owner, id, slot, h.getDoubleOr("sp", 40), h.getDoubleOr("st", 40), h.getDoubleOr("ag", 40),
                     h.getDoubleOr("gu", 40), h.getIntOr("cond", 3), h.getIntOr("coat", 0), h.getStringOr("recent", "-")));
         }
         long day = today(s);
@@ -260,7 +333,7 @@ public final class Derby {
             int i = pool.get(k);
             Random hr = new Random(i * 104729L + Math.floorDiv(day, 7));
             double base = 45 + i * 3.2;
-            out.add(new Runner(NPC[i], "마을", null, base + hr.nextInt(15), base + hr.nextInt(15), base + hr.nextInt(12), base + hr.nextInt(12),
+            out.add(new Runner(NPC[i], "마을", null, 0, base + hr.nextInt(15), base + hr.nextInt(15), base + hr.nextInt(12), base + hr.nextInt(12),
                     2 + r.nextInt(3), i % 6, (1 + hr.nextInt(6)) + "-" + (1 + hr.nextInt(6)) + "-" + (1 + hr.nextInt(6))));
         }
         return out;
@@ -534,7 +607,7 @@ public final class Derby {
             String line = String.format("%s %d등 %d번 %s (%s) · 배당 %.1f배", k < 3 ? medal[k] : " ", k + 1, order[k] + 1, r.name(), r.owner(), od[order[k]]);
             s.getPlayerList().broadcastSystemMessage(Component.literal(line).withStyle(k == 0 ? ChatFormatting.YELLOW : ChatFormatting.WHITE), false);
             if (r.ownerId() != null) {
-                CompoundTag h = horse(s, r.ownerId());
+                CompoundTag h = horse(s, r.ownerId(), r.slot());
                 h.putInt("starts", h.getIntOr("starts", 0) + 1);
                 if (k < 3) {
                     h.putInt("w" + (k + 1), h.getIntOr("w" + (k + 1), 0) + 1);
@@ -590,11 +663,11 @@ public final class Derby {
         ListTag bets = sec(s).getListOrEmpty("bets");
         int mine = 0;
         for (Tag t : bets) if (((CompoundTag) t).getStringOr("by", "").equals(p.getUUID().toString()) && ((CompoundTag) t).getLongOr("day", -1) == today(s)) mine += count((CompoundTag) t);
-        if (mine >= 10) {
-            msg(p, "한 경주에 마권은 10장까지", ChatFormatting.YELLOW);
+        if (mine >= BET_MAX) {
+            msg(p, "한 경주에 마권은 " + BET_MAX + "장까지", ChatFormatting.YELLOW);
             return;
         }
-        count = Math.max(1, Math.min(count, 10 - mine));
+        count = Math.max(1, Math.min(count, BET_MAX - mine));
         long amount = CHIPS[chip] * count;
         if (!Honor.pay(p, amount)) {
             msg(p, String.format("돈이 모자라요 (%,d동)", amount), ChatFormatting.RED);
@@ -666,11 +739,15 @@ public final class Derby {
         MinecraftServer s = p.level().getServer();
         CompoundTag h = horse(s, p.getUUID());
         boolean entered = false;
-        for (Tag t : entries(s)) if (t.asString().orElse("").equals(p.getUUID().toString())) entered = true;
+        String key = entryKey(p.getUUID(), active(s, p.getUUID()));
+        for (Tag t : entries(s)) if (t.asString().orElse("").equals(key)) entered = true;
+        List<Integer> mine = mySlots(s, p.getUUID());
+        int at = mine.indexOf(active(s, p.getUUID()));
+        String tag = mine.size() > 1 && at >= 0 ? " (" + (at + 1) + "/" + mine.size() + ")" : "";
         int xp = h.getIntOr("xp", 0);
         String race = raceDone(s) ? "오늘 경주 끝 · 내일 오후 3시" : String.format("다음 경주 오후 3시 (%d초 뒤)", Math.max(0, (RACE_TOD - tod(s)) / 20));
         List<PickMenu.Entry> rows = new ArrayList<>();
-        rows.add(new PickMenu.Entry(h.getStringOr("name", "아직 없음"), String.join("\n", h.getBooleanOr("reg", false) ? "1" : "0",
+        rows.add(new PickMenu.Entry(h.getStringOr("name", "아직 없음") + tag, String.join("\n", h.getBooleanOr("reg", false) ? "1" : "0",
                 String.valueOf((int) h.getDoubleOr("sp", 0)), String.valueOf((int) h.getDoubleOr("st", 0)), String.valueOf((int) h.getDoubleOr("ag", 0)),
                 String.valueOf((int) h.getDoubleOr("gu", 0)), String.valueOf(h.getIntOr("cond", 0)), String.valueOf(h.getIntOr("hunger", 0)),
                 String.valueOf(1 + xp / 100), String.valueOf(xp % 100), String.valueOf(h.getIntOr("starts", 0)), String.valueOf(h.getIntOr("w1", 0)),

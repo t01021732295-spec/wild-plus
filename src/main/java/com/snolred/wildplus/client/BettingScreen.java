@@ -69,7 +69,7 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
             addRenderableWidget(new Clear(tx + 8 + c * 36, topPos + 126, 30, 16, () -> chip = k));
         }
         addRenderableWidget(UiButton.of(tx, topPos + 192, 16, 18, "◀", UiButton.WHITE, () -> count = Math.max(1, count - 1)));
-        addRenderableWidget(UiButton.of(tx + 48, topPos + 192, 16, 18, "▶", UiButton.WHITE, () -> count = Math.min(10, count + 1)));
+        addRenderableWidget(UiButton.of(tx + 48, topPos + 192, 16, 18, "▶", UiButton.WHITE, () -> count = Math.min(20, count + 1)));
         buy = addRenderableWidget(UiButton.of(tx + 68, topPos + 192, W - 252 - 68, 18, "🎫 마권 사기", UiButton.ORANGE, () -> {
             if (this.minecraft != null && this.minecraft.gameMode != null)
                 this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 100000 + count * 1000 + sel * 100 + type * 10 + chip);
@@ -144,7 +144,7 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
         }
         int tx = leftPos + 244;
         if (mx >= tx && mx < tx + 64 && my >= topPos + 188 && my < topPos + 214) {
-            count = Math.max(1, Math.min(10, count + (dy > 0 ? 1 : -1)));
+            count = Math.max(1, Math.min(20, count + (dy > 0 ? 1 : -1)));
             return true;
         }
         return super.mouseScrolled(mx, my, dx, dy);
