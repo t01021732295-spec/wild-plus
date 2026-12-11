@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "WCW"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "B": "minecraft:book",
+    "W": "#minecraft:planks",
+    "C": "minecraft:green_wool"
+  },
+  "result": {
+    "id": "wildplus:casino_blackjack",
+    "count": 1
+  }
+}

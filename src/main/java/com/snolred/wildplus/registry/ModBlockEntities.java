@@ -16,6 +16,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("vending_machine",
                     () -> new BlockEntityType<>(VendingMachineBlockEntity::new, ModBlocks.VENDING_MACHINE.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.snolred.wildplus.block.CasinoBlockEntity>> CASINO =
+            BLOCK_ENTITIES.register("casino", () -> new BlockEntityType<>(com.snolred.wildplus.block.CasinoBlockEntity::new,
+                    ModBlocks24.DICE.get(), ModBlocks24.ROULETTE.get(), ModBlocks24.SLOTS.get(), ModBlocks24.BLACKJACK.get(), ModBlocks24.BACCARAT.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GraveBlockEntity>> GRAVE =
             BLOCK_ENTITIES.register("grave", () -> new BlockEntityType<>(GraveBlockEntity::new, ModBlocks.GRAVE.get()));
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GDG",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "D": "minecraft:bone_block",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "wildplus:casino_dice",
+    "count": 1
+  }
+}

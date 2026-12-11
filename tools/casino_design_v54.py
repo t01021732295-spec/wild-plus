@@ -282,6 +282,76 @@ def shift(boxes, dx):
     return boxes
 
 
+# ───────── 게임용: 움직이지 않는 부분만 (움직이는 주사위 · 돌림판 · 구슬 · 릴 · 레버 · 카드는 렌더러가 그림) ─────────
+def dice_static():
+    return [b for b in dice_table() if not getattr(b, "res", 1) == 3]
+
+
+def roulette_static():
+    m = M()
+    m.a(-15, 0, -7, 14, 9, 14, lambda f, u, v, W, H: WOOD3 if v in (0, H - 1) else WOOD2)
+    m.a(-16, 9, -8, 16, 2, 16, WOOD)
+    m.a(-15, 11, -7, 14, 0.4, 14, (30, 22, 16))                   # 돌림판이 앉는 바닥
+    for x0, z0, w, d in ((-16, -8, 16, 1), (-16, 7, 16, 1), (-16, -8, 1, 16), (-1, -8, 1, 16)):
+        m.a(x0, 11, z0, w, 1.6, d, WOOD3)                          # 테두리
+    rest = roulette(chips=True)
+    return m.b + [b for b in rest if b.x0 >= -0.6]
+
+
+def slot_static():
+    m = M()
+    body = lambda f, u, v, W, H: (170, 20, 30) if (u + v) % 9 else (140, 14, 22)
+    m.a(-7, 0, -6, 14, 10, 12, body)
+    m.a(-6, 10, -6, 12, 2, 12, (40, 40, 48))
+    m.a(-4, 10.4, 5.2, 8, 1.4, 1.2, GOLD)
+    m.a(-7, 12, -6, 14, 14, 12, body)
+    m.a(-6, 15, 5.4, 12, 8, 0.6, lambda f, u, v, W, H: (16, 16, 20) if f == "front" and (u % 4) else (60, 60, 70))   # 릴 창 (그림은 렌더러)
+    m.a(-6.6, 14.4, 5.6, 13.2, 0.6, 0.8, GOLD)
+    m.a(-6.6, 23, 5.6, 13.2, 0.6, 0.8, GOLD)
+    m.a(-7, 26, -6, 14, 4, 12, lambda f, u, v, W, H: GOLD if f == "front" and (u + v) % 3 else GOLD2)
+    def sign(face, u, v, W, H):
+        if face != "front":
+            return (60, 20, 90)
+        return (255, 240, 120) if (u // 2 + v) % 5 == 0 else (120, 40, 170) if v % 3 else (200, 90, 240)
+    m.a(-6, 30, -4, 12, 2, 9, sign)
+    m.a(7, 16, -1, 0.01, 4, 2, CHROME2)          # 레버 받침 (얇게 → 좌우 대칭 유지)
+    for i, c in enumerate((RED, (40, 200, 90), (250, 200, 40))):
+        m.a(-5 + i * 4, 12, 5.6, 2, 0.8, 0.8, c)
+    return m.b
+
+
+def blackjack_static():
+    return [b for b in blackjack(dealer=(), me=())]
+
+
+def baccarat_static():
+    m = M()
+    m.a(-15, 0, -6, 30, 9, 12, lambda f, u, v, W, H: WOOD3 if v in (0, H - 1) else WOOD2)
+    m.a(-16, 9, -7, 32, 2, 14, WOOD)
+
+    def felt(face, u, v, W, H):
+        if face != "top":
+            return (16, 60, 110)
+        cx = (W - 1) / 2
+        if abs(u - cx) < 1 and 4 < v < H - 4:
+            return GOLD
+        if 3 <= v <= H - 4 and (abs(u - cx * 0.45) < W * 0.17 or abs(u - cx * 1.55) < W * 0.17):
+            edge = abs(abs(u - cx * 0.45) - W * 0.17) < 1 if u < cx else abs(abs(u - cx * 1.55) - W * 0.17) < 1
+            if edge or v in (3, H - 4):
+                return (40, 120, 230) if u < cx else (220, 50, 50)
+        if v >= H - 3 and abs(u - cx) < W * 0.12:
+            return (40, 170, 90)
+        return (22, 78, 140) if (u + v) % 6 else (18, 66, 120)
+    m.a(-15, 11, -6, 30, 0.6, 12, felt)
+    m.a(9, 11.6, -5, 4, 3, 5, lambda f, u, v, W, H: (60, 20, 20) if f != "front" else (30, 60, 150))
+    m.a(9.4, 14.6, -4.6, 3.2, 0.4, 4.2, WHITE)
+    for (x, z, c, k) in ((-12, 3, (40, 90, 210), 3), (12, 3, RED, 3)):
+        for i in range(k):
+            m.a(x, 11.6 + i * 0.5, z, 1.6, 0.5, 1.6, c if i % 2 else WHITE)
+    m.a(-16, 0, -7, 0.01, 0.01, 0.01, WOOD)     # 좌우 대칭 (shoe 쪽) 맞춤
+    return m.b
+
+
 # ───────── 베팅 창 · 당첨 공개 (그림) ─────────
 def ui_mock(path):
     W, H = 1180, 620

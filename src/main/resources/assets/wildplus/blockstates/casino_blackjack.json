@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildplus:block/casino_blackjack"
+    },
+    "facing=east": {
+      "model": "wildplus:block/casino_blackjack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wildplus:block/casino_blackjack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wildplus:block/casino_blackjack",
+      "y": 270
+    }
+  }
+}

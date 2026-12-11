@@ -14,6 +14,8 @@ DIMS = {
     # 3.5 경마장 · 마을
     "stable": (-1, 0, 0, 0, 2), "betting_kiosk": (0, 0, 0, 0, 2), "starting_gate": (-2, 1, 0, 0, 2), "scoreboard": (-1, 1, 0, 0, 2), "finish_post": (0, 0, 0, 0, 2),
     "project_board": (-1, 1, 0, 0, 2), "goal_board": (-1, 1, 0, 0, 2), "atm_tall": (0, 0, 0, 0, 2), "music_player": (-1, 1, 0, 0, 2), "market_stall": (-1, 1, 0, 0, 4), "fish_farm": (0, 1, 0, 0, 1), "lottery_machine": (0, 0, 0, 0, 3), "fate_altar": (0, 0, 0, 0, 2), "pharmacy_rack": (-1, 1, 0, 0, 3),
+    # 5.4 카지노
+    "casino_dice": (0, 0, 0, 0, 1), "casino_roulette": (0, 1, 0, 0, 1), "casino_slots": (0, 0, 0, 0, 2), "casino_blackjack": (0, 1, 0, 0, 1), "casino_baccarat": (0, 1, 0, 0, 1),
 }
 STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 CW = {"north": "east", "east": "south", "south": "west", "west": "north"}

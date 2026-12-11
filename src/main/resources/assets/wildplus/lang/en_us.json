@@ -1152,5 +1152,14 @@
   "tooltip.wildplus.engrave_eraser": "Put in the enhance table material slot\nRemoves one engraving (latest first)",
   "item.wildplus.ruby_coin": "Ruby Coin",
   "item.wildplus.ruby_backpack": "Ruby Backpack",
-  "gui.wildplus.backpack.tier5": "Ruby Backpack"
+  "gui.wildplus.backpack.tier5": "Ruby Backpack",
+  "block.wildplus.casino_dice": "Sic Bo Dome",
+  "block.wildplus.casino_roulette": "Roulette Table",
+  "block.wildplus.casino_slots": "Slot Machine",
+  "block.wildplus.casino_blackjack": "Blackjack Table",
+  "block.wildplus.casino_baccarat": "Baccarat Table",
+  "item.wildplus.casino_die": "Die",
+  "item.wildplus.casino_wheel": "Roulette Wheel",
+  "item.wildplus.casino_ball": "Roulette Ball",
+  "item.wildplus.casino_lever": "Slot Lever"
 }

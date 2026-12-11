@@ -34,7 +34,8 @@ def squash(y, top):
 
 def faces_of(b):
     """(도안 면 이름, 가로 픽셀, 세로 픽셀)"""
-    w, h, d = max(1, round(b.w)), max(1, round(b.h)), max(1, round(b.d))
+    r = getattr(b, "res", 1)
+    w, h, d = max(1, round(b.w * r)), max(1, round(b.h * r)), max(1, round(b.d * r))
     return [("front", w, h), ("back", w, h), ("right", d, h), ("left", d, h), ("top", w, d), ("bottom", w, d)]
 
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GWG",
+    "PCP"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "W": "minecraft:compass",
+    "P": "#minecraft:planks",
+    "C": "minecraft:green_wool"
+  },
+  "result": {
+    "id": "wildplus:casino_roulette",
+    "count": 1
+  }
+}

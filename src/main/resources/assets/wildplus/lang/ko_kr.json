@@ -1496,5 +1496,21 @@
   "tooltip.wildplus.ruby_coin": "100,000동 · 웅크리고 우클릭 또는 제작대에서 에메랄드화 10개로 쪼갬\n에메랄드화 10 → 루비화는 환전소에서",
   "item.wildplus.ruby_backpack": "루비 배낭",
   "tooltip.wildplus.ruby_backpack": "160칸 (20×8) · 불에 타지 않음\n에메랄드 배낭 창에서 900,000동으로 업그레이드",
-  "gui.wildplus.backpack.tier5": "루비 배낭"
+  "gui.wildplus.backpack.tier5": "루비 배낭",
+  "block.wildplus.casino_dice": "주사위 돔",
+  "tooltip.wildplus.casino_dice": "식보: 주사위 3개 · 대/소 · 홀/짝 · 합계 · 숫자 · 트리플\n돔 안에서 주사위가 실제로 굴러 결과에서 멈춤",
+  "block.wildplus.casino_roulette": "룰렛 테이블",
+  "tooltip.wildplus.casino_roulette": "유럽식 0~36 · 색 · 홀짝 · 구간 · 12구간 · 숫자 하나 36배\n돌림판이 돌고 구슬이 나온 번호 칸에 들어감",
+  "block.wildplus.casino_slots": "슬롯머신",
+  "tooltip.wildplus.casino_slots": "레버를 당기면 릴 3개가 돌다가 하나씩 멈춤\n같은 그림 3개: 체리 5 · 레몬 8 · 종 20 · 7 50 · 다이아 100배",
+  "block.wildplus.casino_blackjack": "블랙잭 테이블",
+  "tooltip.wildplus.casino_blackjack": "21에 가깝게 · 히트 · 스탠드 · 더블\n카드가 테이블 위로 한 장씩 날아와 뒤집힘",
+  "block.wildplus.casino_baccarat": "바카라 테이블",
+  "tooltip.wildplus.casino_baccarat": "플레이어 2배 · 뱅커 1.95배 · 타이 9배\n카드 규칙대로 3번째 카드까지 테이블에 딜링",
+  "container.wildplus.casino2": "카지노",
+  "item.wildplus.casino_die": "주사위",
+  "item.wildplus.casino_wheel": "룰렛 돌림판",
+  "item.wildplus.casino_ball": "룰렛 구슬",
+  "item.wildplus.casino_lever": "슬롯 레버",
+  "item.wildplus.casino_card_back": "카드"
 }

@@ -119,6 +119,7 @@ public final class ModRenderers {
             }
         });
         event.registerBlockEntityRenderer(com.snolred.wildplus.registry.ModBlockEntities.VENDING_MACHINE.get(), VendingMachineRenderer::new);
+        event.registerBlockEntityRenderer(com.snolred.wildplus.registry.ModBlockEntities.CASINO.get(), CasinoRenderer::new);
     }
 
     /** 모든 플레이어 그림에 치장(날개 · 링 · 옷) 층을 붙인다 */

@@ -84,6 +84,7 @@ public class WildPlus {
         com.snolred.wildplus.registry.ModBlocks21.init();
         com.snolred.wildplus.registry.ModBlocks22.init();
         com.snolred.wildplus.registry.ModBlocks23.init();
+        com.snolred.wildplus.registry.ModBlocks24.init();
         com.snolred.wildplus.registry.ModItems34.init();
         com.snolred.wildplus.registry.ModItems35.init();
         com.snolred.wildplus.registry.ModItems36.init();
@@ -91,6 +92,7 @@ public class WildPlus {
         com.snolred.wildplus.registry.ModItems38.init();
         com.snolred.wildplus.registry.ModItems39.init();
         com.snolred.wildplus.registry.ModItems40.init();
+        com.snolred.wildplus.registry.ModItems41.init();
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
@@ -102,6 +104,7 @@ public class WildPlus {
         modEventBus.addListener(com.snolred.wildplus.net.CosmeticSync::register);
         modEventBus.addListener(com.snolred.wildplus.net.DoubleJump::register);
         modEventBus.addListener(com.snolred.wildplus.net.MusicNet::register);
+        modEventBus.addListener(com.snolred.wildplus.casino.CasinoNet::register);
         modEventBus.addListener(com.snolred.wildplus.net.MapNet::register);
         // 한 묶음 늘리기: 원래 64개씩 쌓이는 아이템을 99개까지 (마인크래프트가 허용하는 최대치)
         modEventBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
@@ -178,6 +181,7 @@ public class WildPlus {
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.home.HouseVisit.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Derby.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Backup.class);
+        NeoForge.EVENT_BUS.register(com.snolred.wildplus.casino.Casino.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Village.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Raid.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Tower.class);

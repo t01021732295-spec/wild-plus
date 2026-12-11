@@ -16,7 +16,7 @@ public final class ModTabs {
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .icon(() -> ModItems.BLOOD_SHARD.get().getDefaultInstance())
             .displayItems((params, output) -> {
-                ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                ModItems.ITEMS.getEntries().forEach(item -> { if (!ModItems41.HIDDEN.contains(item.getId().getPath())) output.accept(item.get()); });
             })
             .build());
 
