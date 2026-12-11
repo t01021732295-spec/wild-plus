@@ -544,6 +544,10 @@ public final class Derby {
         StringBuilder sb = new StringBuilder("🏇 출발! ");
         for (int i = 0; i < raceField.size(); i++) sb.append(i + 1).append("번 ").append(raceField.get(i).name()).append(i < raceField.size() - 1 ? " · " : "");
         s.getPlayerList().broadcastSystemMessage(Component.literal(sb.toString()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+        for (ServerPlayer q : s.getPlayerList().getPlayers()) {
+            String line = myBetLine(s, q.getUUID(), raceField);
+            if (!line.isEmpty()) q.sendSystemMessage(Component.literal("   🎫 내 마권: " + line).withStyle(ChatFormatting.YELLOW));
+        }
         if (gate != null) s.getPlayerList().broadcastSystemMessage(Component.literal("   [📺 눌러서 관전하기]").withStyle(s2 -> s2.withColor(ChatFormatting.AQUA).withUnderlined(true)
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/racewatch"))), false);
     }
@@ -697,6 +701,32 @@ public final class Derby {
         return "0";
     }
 
+    /** 5.3.8 내가 건 마권: 말 번호 → "단승 3장 · 연승 1장" */
+    private static java.util.Map<Integer, String> myBets(MinecraftServer s, UUID who) {
+        java.util.Map<Integer, int[]> n = new java.util.TreeMap<>();
+        long day = today(s);
+        for (Tag t : sec(s).getListOrEmpty("bets")) {
+            CompoundTag b = (CompoundTag) t;
+            if (b.getLongOr("day", -1) != day || !b.getStringOr("by", "").equals(who.toString())) continue;
+            n.computeIfAbsent(b.getIntOr("horse", 0), k -> new int[3])[Math.max(0, Math.min(2, b.getIntOr("type", 0)))] += count(b);
+        }
+        java.util.Map<Integer, String> out = new java.util.TreeMap<>();
+        n.forEach((h, c) -> {
+            StringBuilder sb = new StringBuilder();
+            for (int k = 0; k < 3; k++) if (c[k] > 0) sb.append(sb.length() > 0 ? " · " : "").append(TYPES[k]).append(' ').append(c[k]).append("장");
+            out.put(h, sb.toString());
+        });
+        return out;
+    }
+
+    /** 내 마권 한 줄 요약: "3번 질풍 단승 2장 / 5번 …" */
+    private static String myBetLine(MinecraftServer s, UUID who, List<Runner> f) {
+        StringBuilder sb = new StringBuilder();
+        myBets(s, who).forEach((h, t) -> sb.append(sb.length() > 0 ? " / " : "").append(h + 1).append("번 ")
+                .append(h < f.size() ? f.get(h).name() : "?").append(' ').append(t));
+        return sb.toString();
+    }
+
     public static void openBetting(ServerPlayer p, BlockPos pos) {
         MinecraftServer s = p.level().getServer();
         List<Runner> f = field(s);
@@ -712,6 +742,7 @@ public final class Derby {
             }
         }
         String weather = p.level().isRaining() ? "비 · 주로 무거움" : "맑음 · 주로 양호";
+        java.util.Map<Integer, String> mine = myBets(s, p.getUUID());
         List<PickMenu.Entry> rows = new ArrayList<>();
         rows.add(new PickMenu.Entry("제 " + (today(s) + 1) + " 경주", String.join("\n", status(s), String.valueOf(left), weather,
                 myN == 0 ? "아직 산 마권이 없어요" : String.format("내 마권 %d장 · %,d동", myN, myAmt), sec(s).getStringOr("last", "").replace("\n", " | ").replace("\t", " "),
@@ -719,7 +750,7 @@ public final class Derby {
         for (int i = 0; i < f.size(); i++) {
             Runner r = f.get(i);
             rows.add(new PickMenu.Entry(r.name(), String.join("\n", r.owner(), String.valueOf((int) r.sp()), String.valueOf((int) r.st()), r.recent(),
-                    String.format("%.1f", od[i]), String.valueOf(i), p.getUUID().equals(r.ownerId()) ? "1" : "0"),
+                    String.format("%.1f", od[i]), String.valueOf(i), p.getUUID().equals(r.ownerId()) ? "1" : "0", mine.getOrDefault(i, "")),
                     new ItemStack(com.snolred.wildplus.registry.ModItems18.RACE_HORSES.get(r.coat() % 6).get())));
         }
         PickMenu.open(p, Component.literal("🏇 야생 경마장"), "", "", rows, PickMenu.FLAG_DERBY_BET, id -> {
@@ -771,6 +802,8 @@ public final class Derby {
             p.sendSystemMessage(Component.literal(String.format("%d번 %s (%s) · 배당 %.1f배 · 최근 %s", i + 1, f.get(i).name(), f.get(i).owner(), od[i], f.get(i).recent()))
                     .withStyle(ChatFormatting.WHITE));
         }
+        String myLine = myBetLine(s, p.getUUID(), f);
+        if (!myLine.isEmpty()) p.sendSystemMessage(Component.literal("🎫 내 마권: " + myLine).withStyle(ChatFormatting.YELLOW));
         String last = sec(s).getStringOr("last", "");
         if (!last.isEmpty()) {
             p.sendSystemMessage(Component.literal("지난 경주").withStyle(ChatFormatting.GRAY));

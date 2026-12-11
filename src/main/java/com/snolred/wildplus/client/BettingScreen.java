@@ -192,7 +192,9 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
             int[] c = SILK[i % 6];
             UiKit.center(g, String.valueOf(i + 1), 21, ry + 10, c[1]);
             g.text(font, menu.entries.get(i + 1).title(), 32, ry + 4, 0xFFF0F5F0, false);
-            g.text(font, (h.length > 0 ? h[0] : "") + (h.length > 6 && h[6].equals("1") ? " (내 말)" : ""), 32, ry + 15, h.length > 6 && h[6].equals("1") ? 0xFFFFDC50 : 0xFF96B4A0, false);
+            boolean bet = h.length > 7 && !h[7].isEmpty();
+            String owner = (h.length > 0 ? h[0] : "") + (h.length > 6 && h[6].equals("1") ? " (내 말)" : "");
+            g.text(font, bet ? "🎫 " + h[7] : owner, 32, ry + 15, bet ? 0xFFFF9EC8 : h.length > 6 && h[6].equals("1") ? 0xFFFFDC50 : 0xFF96B4A0, false);
             g.text(font, h.length > 3 ? h[3] : "", 166, ry + 9, 0xFFE6E6DC, false);
             UiKit.right(g, (h.length > 4 ? h[4] : "") + "배", 230, ry + 9, 0xFFFFDC50);
         }

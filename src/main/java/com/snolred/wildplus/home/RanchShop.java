@@ -29,6 +29,8 @@ public final class RanchShop {
         List<Good> g = new ArrayList<>();
         g.add(new Good("🏚 큰 축사 상자", "13×15 · 소·양 우리 · 건초 다락 · 여물통 · 마당", 150_000, ModItems17.BARN_KIT.get(), 1));
         g.add(new Good("🐔 닭장 상자", "7×9 · 닭 우리 · 둥지 상자 · 철망 마당", 40_000, ModItems17.COOP_KIT.get(), 1));
+        g.add(new Good("🏇 경마장 상자", "37×41 · 흙 타원 주로 · 관중석 · 출발 게이트 · 전광판 · 마구간 4 · 마권 발매기 2", 300_000,
+                com.snolred.wildplus.registry.ModItems18.RACETRACK_KIT.get(), 1));
         g.add(new Good("🪮 동물 브러시", "하루 한 번 빗질 → 애정도 · 생산물", 1_500, ModItems17.ANIMAL_BRUSH.get(), 1));
         g.add(new Good("🌾 건초 더미 ×8", "여물통 사료 72회분", 1_200, Items.HAY_BLOCK, 8));
         g.add(new Good("🐄 소 알", "우유", 5_000, Items.COW_SPAWN_EGG, 1));
