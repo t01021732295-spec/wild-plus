@@ -177,6 +177,7 @@ public class WildPlus {
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Ranch.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.home.HouseVisit.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Derby.class);
+        NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Backup.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Village.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Raid.class);
         NeoForge.EVENT_BUS.register(com.snolred.wildplus.content.Tower.class);
