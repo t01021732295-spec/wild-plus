@@ -441,6 +441,23 @@ public final class Casino {
         }
     }
 
+    // ───────── 시험 (/wildplus uitest casino | casinoui) ─────────
+    public static void debug(ServerPlayer p, boolean ui) {
+        net.minecraft.core.Direction d = p.getDirection(), right = d.getClockWise();
+        BlockPos base = p.blockPosition().relative(d, 7);
+        net.minecraft.world.level.block.Block[] bs = {com.snolred.wildplus.registry.ModBlocks24.DICE.get(), com.snolred.wildplus.registry.ModBlocks24.ROULETTE.get(),
+                com.snolred.wildplus.registry.ModBlocks24.SLOTS.get(), com.snolred.wildplus.registry.ModBlocks24.BLACKJACK.get(), com.snolred.wildplus.registry.ModBlocks24.BACCARAT.get()};
+        int[][] data = {{6, 3, 5, 30}, {17, 40}, {3, 3, 3}, {0, 0, 1, 2, 0, 37, 3, 12, 19, 4}, {2, 8, 20, 2, 4, 30}};
+        int[] games = {DICE, ROULETTE, SLOTS, BLACKJACK, BACCARAT};
+        for (int i = 0; i < bs.length; i++) {
+            BlockPos at = base.relative(right, -7 + i * 3);
+            for (BlockPos q : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 2, 1))) p.level().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            p.level().setBlock(at, bs[i].defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, d.getOpposite()), 3);
+            anim(p, at, games[i], data[i]);
+            if (ui && games[i] == ROULETTE) open(p, at, ROULETTE);
+        }
+    }
+
     // ───────── 오늘의 큰손 ─────────
     private static long day(MinecraftServer s) {
         return s.overworld().getOverworldClockTime() / 24000L;

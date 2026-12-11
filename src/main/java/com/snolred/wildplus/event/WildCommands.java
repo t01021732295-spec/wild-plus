@@ -202,6 +202,8 @@ public final class WildCommands {
                             }
                         }
                         case "fate" -> com.snolred.wildplus.block.FateAltar.open(p, at, "§d날카로움 XII §f이 붙었어요! §7· 31,204동");
+                        case "casino" -> com.snolred.wildplus.casino.Casino.debug(p, false);
+                        case "casinoui" -> com.snolred.wildplus.casino.Casino.debug(p, true);
                         case "dexcat" -> com.snolred.wildplus.content.Codex.debugPage(p, 0);
                         case "dexach" -> com.snolred.wildplus.content.Codex.debugPage(p, 1);
                         case "dextitle" -> com.snolred.wildplus.content.Codex.debugPage(p, 2);

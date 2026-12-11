@@ -1291,6 +1291,9 @@ jobs:
             cmd "/setblock 390 120 -6 wildplus:exchange[facing=north]"; cmd "/give @s wildplus:emerald_coin 23"; cmd "/give @s wildplus:ruby_coin 2"
             cmd "/tp @s 390.5 120 -8.3 0 20"; sleep 2; xdotool click 3; sleep 2; shot v537-exchange; esc
             cmd "/item replace entity @s weapon.mainhand with wildplus:ruby_backpack"; cmd "/tp @s 451.5 120 -4.5 0 -30"; sleep 1; xdotool click 3; sleep 2; shot v537-ruby-backpack; esc
+            cmd "/tp @s 396.5 121 -20.5 0 32"; sleep 3; cmd "/wildplus uitest casino"; sleep 1.5; shot v540-casino-mid; sleep 6; shot v540-casino-end
+            cmd "/tp @s 396.5 121 -14.5 0 45"; sleep 2; cmd "/wildplus uitest casino"; sleep 7; shot v540-casino-close
+            cmd "/wildplus uitest casinoui"; sleep 3; shot v540-casino-ui; esc
             cmd "/wildplus uitest piglin"; sleep 2; shot v511-piglin; esc; cmd "/kill @e[type=minecraft:piglin]"
             cmd "/wildplus uitest netherbiome"; sleep 20
             cmd "/wildplus uitest econ"; sleep 1
