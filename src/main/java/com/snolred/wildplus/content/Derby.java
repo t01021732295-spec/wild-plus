@@ -35,7 +35,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * 3.5 경마장.
  * <ul>
  *   <li>마구간: 말을 타고 우클릭하면 내 경주마로 등록 (그 말의 속도 · 점프 · 체력이 능력치가 됨) · 훈련 · 먹이 · 휴식 · 출전 신청</li>
- *   <li>경주: 게임 속 매일 오후 3시. 출전 신청한 친구들의 말 + 마을 말로 6마리. 출발 게이트가 있으면 말들이 실제로 주로를 한 바퀴 달린다</li>
+ *   <li>경주: 게임 속 매일 오후 3시. 마을 말 6마리 + 출전 신청한 친구 말 최대 4마리 (최대 10마리). 출발 게이트가 있으면 말들이 실제로 주로를 한 바퀴 달린다</li>
  *   <li>마권: 오전 6시 ~ 오후 3시에 단승(1등) · 연승(2등 안) · 복연승(3등 안). 배당은 능력치로 정해지고 산 순간 고정</li>
  * </ul>
  */
@@ -46,6 +46,8 @@ public final class Derby {
     public static final long[] CHIPS = {1_000, 5_000, 10_000, 50_000};
     public static final String[] TYPES = {"단승 (1등)", "연승 (2등 안)", "복연승 (3등 안)"};
     public static final long[] PRIZE = {20_000, 10_000, 5_000};
+    /** 5.3.8 마을 말 6마리는 늘 나오고, 친구 등록 말이 4마리까지 더해져 최대 10마리 */
+    public static final int NPC_RUNNERS = 6, REG_MAX = 4;
     private static final String[] NPC = {"초록바람", "황금갈기", "보라돌", "흑진주", "은하수", "질풍", "새벽별", "붉은노을", "구름발", "모래폭풍"};
 
     // ───────── 내 경주마 ─────────
@@ -190,8 +192,8 @@ public final class Derby {
                     msg(p, "이미 오늘 경주에 출전 신청했어요", ChatFormatting.GRAY);
                     return;
                 }
-                if (e.size() >= 6) {
-                    msg(p, "오늘 경주는 6마리가 다 찼어요", ChatFormatting.YELLOW);
+                if (e.size() >= REG_MAX) {
+                    msg(p, "오늘 경주는 등록 말 " + REG_MAX + "마리가 다 찼어요", ChatFormatting.YELLOW);
                     return;
                 }
                 e.add(net.minecraft.nbt.StringTag.valueOf(p.getUUID().toString()));
@@ -236,10 +238,11 @@ public final class Derby {
         }
     }
 
-    /** 오늘 출전 6마리 (신청한 친구 말 + 마을 말) */
+    /** 오늘 출전: 신청한 친구 말(최대 4) + 마을 말 6 */
     public static List<Runner> field(MinecraftServer s) {
         List<Runner> out = new ArrayList<>();
         for (Tag t : entries(s)) {
+            if (out.size() >= REG_MAX) break;
             UUID id = UUID.fromString(t.asString().orElse(new UUID(0, 0).toString()));
             CompoundTag h = horse(s, id);
             if (!h.getBooleanOr("reg", false)) continue;
@@ -252,7 +255,8 @@ public final class Derby {
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < NPC.length; i++) pool.add(i);
         java.util.Collections.shuffle(pool, r);
-        for (int k = 0; out.size() < 6; k++) {
+        int need = out.size() + NPC_RUNNERS;
+        for (int k = 0; out.size() < need && k < pool.size(); k++) {
             int i = pool.get(k);
             Random hr = new Random(i * 104729L + Math.floorDiv(day, 7));
             double base = 45 + i * 3.2;
@@ -476,7 +480,8 @@ public final class Derby {
     /** 타원 경주로 위 위치: 게이트에서 왼쪽 10칸이 가운데, 앞(게이트 방향)이 긴 지름 */
     private static Pos pos(int lane, double frac) {
         double th = 2 * Math.PI * Math.min(1.0, frac);
-        double rx = 8.9 + lane * 0.38, rz = rx + 8;
+        int n = Math.max(6, finish.length);
+        double rx = 8.9 + lane * (0.38 * 5 / (n - 1)), rz = rx + 8; // 몇 마리든 같은 주로 폭 안에
         Direction left = gateFacing.getCounterClockWise(), right = gateFacing.getClockWise();
         double cx = gate.getX() + 0.5 + left.getStepX() * 10, cz = gate.getZ() + 0.5 + left.getStepZ() * 10;
         double a = rx * Math.cos(th), b = rz * Math.sin(th);
@@ -537,7 +542,7 @@ public final class Derby {
                     wd.addBalance(r.ownerId(), PRIZE[k]);
                     s.getPlayerList().broadcastSystemMessage(Component.literal(String.format("   💰 %s 상금 %,d동", r.owner(), PRIZE[k])).withStyle(ChatFormatting.GREEN), false);
                 }
-                h.putInt("xp", h.getIntOr("xp", 0) + new int[]{60, 40, 25, 10, 10, 10}[k]);
+                h.putInt("xp", h.getIntOr("xp", 0) + new int[]{60, 40, 25, 10, 10, 10, 10, 10, 10, 10}[Math.min(k, 9)]);
                 String rec = h.getStringOr("recent", "");
                 h.putString("recent", ((k + 1) + (rec.isEmpty() || rec.equals("-") ? "" : "-" + rec)).replaceAll("^((?:\\d-){2}\\d).*", "$1"));
                 h.putInt("hunger", Math.max(0, h.getIntOr("hunger", 0) - 20));

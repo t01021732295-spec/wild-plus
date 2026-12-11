@@ -21,7 +21,7 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
     private static final String[] TYPE_SUB = {"1등을 맞혀요", "2등 안에 들면", "3등 안에 들면"};
     private static final String[] CHIP = {"1천", "5천", "1만", "5만"};
     private static final long[] CHIPS = {1_000, 5_000, 10_000, 50_000};
-    private static int sel, type, chip = 2, count = 1; // 마권을 사고 화면이 다시 열려도 고른 것 유지
+    private static int sel, type, chip = 2, count = 1, top; // top = 말 목록 스크롤 (6줄씩 보임) // 마권을 사고 화면이 다시 열려도 고른 것 유지
     private UiButton buy;
     private final List<UiButton> rows = new ArrayList<>();
 
@@ -57,7 +57,7 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
         rows.clear();
         for (int i = 0; i < 6; i++) {
             final int k = i;
-            rows.add(addRenderableWidget(new Clear(leftPos + 11, topPos + 50 + i * 28, 222, 25, () -> sel = k)));
+            rows.add(addRenderableWidget(new Clear(leftPos + 11, topPos + 50 + i * 28, 222, 25, () -> { if (top + k < horses()) sel = top + k; })));
         }
         int tx = leftPos + 244;
         for (int t = 0; t < 3; t++) {
@@ -95,8 +95,9 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
         // 전광판
         UiKit.round(g, x + 8, y + 36, 228, H - 54, 4, 0xFF3C4642);
         UiKit.round(g, x + 9, y + 37, 226, H - 56, 4, 0xFF101418);
-        for (int i = 0; i < horses() && i < 6; i++) {
-            int ry = y + 50 + i * 28;
+        top = Math.max(0, Math.min(top, horses() - 6));
+        for (int v = 0; v < 6 && top + v < horses(); v++) {
+            int i = top + v, ry = y + 50 + v * 28;
             boolean on = i == sel;
             g.fill(x + 11, ry, x + 233, ry + 25, on ? 0xFF243C30 : 0xFF181E22);
             if (on) UiKit.outline(g, x + 11, ry, 222, 25, 0xFFFFDC50);
@@ -137,6 +138,10 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (mx >= leftPos + 8 && mx < leftPos + 236 && my >= topPos + 36 && my < topPos + H - 18 && horses() > 6) {
+            top = Math.max(0, Math.min(horses() - 6, top + (dy > 0 ? -1 : 1)));
+            return true;
+        }
         int tx = leftPos + 244;
         if (mx >= tx && mx < tx + 64 && my >= topPos + 188 && my < topPos + 214) {
             count = Math.max(1, Math.min(10, count + (dy > 0 ? 1 : -1)));
@@ -175,9 +180,14 @@ public class BettingScreen extends AbstractContainerScreen<PickMenu> {
         UiKit.center(g, timer, W - 53, 12, 0xFFFFDC50);
         String[] heads = {"번", "말 / 주인", "속도", "지구력", "최근", "배당"};
         int[] hx = {14, 32, 100, 132, 166, 206};
+        if (horses() > 6) heads = new String[]{"번", "말 / 주인", "", "", "", ""};
         for (int k = 0; k < heads.length; k++) g.text(font, heads[k], hx[k], 41, 0xFF8CAA96, false);
-        for (int i = 0; i < horses() && i < 6; i++) {
-            int ry = 50 + i * 28;
+        if (horses() > 6) { // 5.3.8 말이 7마리 이상이면 휠로 넘겨 봄
+            String more = (top > 0 ? "▲ " : "") + (top + 1) + "~" + Math.min(horses(), top + 6) + "번 / " + horses() + "마리 · 휠" + (top + 6 < horses() ? " ▼" : "");
+            UiKit.right(g, more, 230, 41, 0xFFFFDC50);
+        }
+        for (int v = 0; v < 6 && top + v < horses(); v++) {
+            int i = top + v, ry = 50 + v * 28;
             String[] h = horse(i);
             int[] c = SILK[i % 6];
             UiKit.center(g, String.valueOf(i + 1), 21, ry + 10, c[1]);
