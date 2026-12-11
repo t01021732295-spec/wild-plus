@@ -128,7 +128,6 @@ public class CasinoScreen extends AbstractContainerScreen<CasinoMenu> {
         int ay = y + H - 52;
         amount = addRenderableWidget(new EditBox(this.font, x + 48, ay + 2, 104, 16, Component.literal("판돈")));
         amount.setMaxLength(14);
-        amount.setFilter(s -> s.matches("[0-9,]*"));
         amount.setValue(amountText);
         amount.setResponder(s -> amountText = s);
         String[] chips = {"+1천", "+1만", "+10만", "+100만"};

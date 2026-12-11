@@ -54,7 +54,7 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity, Ca
 
     private void add(State st, CasinoBlockEntity be, Item it, float x, float y, float z, Quaternionf q, float sx, float sy, float sz) {
         ItemStackRenderState r = new ItemStackRenderState();
-        items.updateForTopItem(r, new ItemStack(it), ItemDisplayContext.FIXED, be.getLevel(), be, (int) be.getBlockPos().asLong());
+        items.updateForTopItem(r, new ItemStack(it), ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong());
         st.draws.add(new Draw(r, x, y, z, q, sx, sy, sz));
     }
 
