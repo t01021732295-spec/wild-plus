@@ -445,6 +445,13 @@ public final class Casino {
     public static void debug(ServerPlayer p, boolean ui) {
         net.minecraft.core.Direction d = p.getDirection(), right = d.getClockWise();
         BlockPos base = p.blockPosition().relative(d, 7);
+        // 시험장: 앞쪽을 비우고 바닥 깔기 (지형에 가리지 않게)
+        for (int f = 1; f <= 9; f++)
+            for (int w = -9; w <= 9; w++)
+                for (int h = -1; h <= 5; h++) {
+                    BlockPos q = p.blockPosition().relative(d, f).relative(right, w).above(h);
+                    p.level().setBlock(q, (h == -1 ? net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 3);
+                }
         net.minecraft.world.level.block.Block[] bs = {com.snolred.wildplus.registry.ModBlocks24.DICE.get(), com.snolred.wildplus.registry.ModBlocks24.ROULETTE.get(),
                 com.snolred.wildplus.registry.ModBlocks24.SLOTS.get(), com.snolred.wildplus.registry.ModBlocks24.BLACKJACK.get(), com.snolred.wildplus.registry.ModBlocks24.BACCARAT.get()};
         int[][] data = {{6, 3, 5, 30}, {17, 40}, {3, 3, 3}, {0, 0, 1, 2, 0, 37, 3, 12, 19, 4}, {2, 8, 20, 2, 4, 30}};
